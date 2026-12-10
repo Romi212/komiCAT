@@ -4,7 +4,7 @@ from PyQt6.QtGui import QColor
 from PyQt6.QtCore import QObject, pyqtSignal, QSettings
 
 from storage.resources import APP_FONT
-APP_FONT_CSS = f' "Yu Gothic UI", "Meiryo UI", "Segoe UI", sans-serif'
+APP_FONT_CSS = f' "Yu Gothic UI", "Meiryo UI", "Noto Sans JP", "Segoe UI", sans-serif'
 
 
 @dataclass(frozen=True)

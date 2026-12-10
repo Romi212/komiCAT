@@ -101,9 +101,15 @@ class LauncherController(QObject):
             self.window.set_status("Detection models are still loading. Please wait...")
             return
         self.project_manager = ProjectManager(
-            self.pending_project, self.loader, self.text_extractor)
-        self.window.close()
+            self.pending_project, self.loader, self.text_extractor, self.reopen_project_selector)
+        self.window.hide()
 
+    def reopen_project_selector(self):
+        self.window.set_busy(False)   # reset in case it was left in the busy state
+        self.window.set_status("")
+        self.window.show()
+        self.window.raise_()
+        self.window.activateWindow()
     # ---------- recents (stored inside config.json) ----------
     def add_recent(self, path, name):
         entries = [e for e in self.config.recent_projects if e["path"] != path]

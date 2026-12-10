@@ -24,3 +24,8 @@ Output/
 
 zzzzzinstaller/
 
+installer.iss
+installer.wxs
+KomiCAT.spec
+
+

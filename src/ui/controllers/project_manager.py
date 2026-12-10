@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import QDialog
 from PyQt6.QtCore import Qt
 from ui.windows.tools.termbase_panel import TermbasePanel
 from ui.windows.tools.translation_memory_panel import TranslationMemoryPanel
+from ui.controllers.config_controller import ConfigController
 from errors import KomiError
 from ui.windows.error_window import ErrorWindow
 
@@ -27,9 +28,11 @@ def handle_errors(func):
     return wrapper
 
 class ProjectManager():
-    def __init__(self, project, loader, text_extractor):
+    def __init__(self, project, loader, text_extractor, return_function):
         self.project, self.loader, self.text_extractor = project, loader, text_extractor
+        self.return_function = return_function
         self.storage  = loader.storage
+        self.prefs = ConfigController(storage=self.storage)
         self.project_window = ProjectWindow(project= self.project, thumbnail_path=self.get_thubnail_path)
         self.project_window.chapter_add_requested.connect(self.add_chapter)       # your logic, then home.refresh()
         self.project_window.chapter_opened.connect(self.open_chapter)      # opens your existing ProjectWindow
@@ -40,6 +43,7 @@ class ProjectManager():
         self.project_window.edit_requested.connect(self.edit_project_info)
         self.project_window.delete_project_requested.connect(self.delete_project)
         self.project_window.close_project_requested.connect(self.close_all_chapters)
+        self.project_window.return_to_selector.connect(self.return_to_launcher)
         self.project_window.show()
         self.open_chapters = {}
 
@@ -168,10 +172,22 @@ class ProjectManager():
             valid_segments.append((segment.source_text, segment.translation, context))
         self.project.translation_memory.save_checked_segments(valid_segments)
 
-    def close_all_chapters(self):
-         
+
+    def _close_chapters(self):
         for window in list(self.open_chapters.values()):
             window.close()
+        return not self.open_chapters   
 
-        if not self.open_chapters:
-            self.project_window.close()
+    def close_all_chapters(self):       
+        if self._close_chapters():
+            self.project_window.force_close()
+
+    def return_to_launcher(self):      
+        if self._close_chapters():
+            self.return_function()      
+            self.project_window.force_close()
+
+    def show_prefs(self, parent=None):
+        if parent == None:
+             parent = self.project_window
+        self.prefs.open(parent)

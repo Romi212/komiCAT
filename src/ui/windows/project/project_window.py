@@ -69,12 +69,14 @@ class ProjectWindow(QWidget):
     edit_requested = pyqtSignal(dict,str)
     delete_project_requested = pyqtSignal()
     close_project_requested = pyqtSignal()
+    return_to_selector = pyqtSignal()
 
     def __init__(self, project, thumbnail_path, parent=None):
         super().__init__(parent)
         self.get_thumbnail = thumbnail_path
         self.project = project
         self.editing = False
+        self._can_close = False
         self._pending_cover = None
         self.setWindowTitle(f"KomiCAT - {project.project_name}")
         self.resize(760, 520)
@@ -157,6 +159,9 @@ class ProjectWindow(QWidget):
         self.delete_btn = QPushButton("Delete Project")
         self.delete_btn.setObjectName("dangerButton")
         self.delete_btn.clicked.connect(self._confirm_delete_project)
+        self.close_project_btn = QPushButton("Close Project")
+        self.close_project_btn.setObjectName("returnBtn")
+        self.close_project_btn.clicked.connect(self.close_project)
         self.cancel_btn = QPushButton("Cancel")
         self.cancel_btn.clicked.connect(self._cancel_edit)
         self.cancel_btn.hide()
@@ -164,6 +169,7 @@ class ProjectWindow(QWidget):
         self.edit_btn.clicked.connect(self._on_edit_clicked)
         footer.addStretch()
         # footer.addWidget(self.delete_btn)
+        footer.addWidget(self.close_project_btn)
         footer.addWidget(self.cancel_btn)
         footer.addWidget(self.edit_btn)
         footer.addStretch()
@@ -317,6 +323,18 @@ class ProjectWindow(QWidget):
         if reply == QMessageBox.StandardButton.Yes:
             self.delete_project_requested.emit()
 
+    def force_close(self):
+        self._can_close = True
+        self.close()
+
     def closeEvent(self, event):
-        self.close_project_requested.emit()
-        event.ignore()
+        if not self._can_close:
+            self.close_project_requested.emit()
+
+        if self._can_close:
+            event.accept()
+        else:
+            event.ignore()
+
+    def close_project(self):
+        self.return_to_selector.emit()

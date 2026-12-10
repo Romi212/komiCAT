@@ -1,6 +1,6 @@
 from PyQt6.QtWidgets import QApplication, QBoxLayout, QFrame, QHBoxLayout, QMenu, QSizePolicy, QWidget, QVBoxLayout, QLabel, QTextEdit
 from PyQt6.QtCore import QMimeData, Qt, pyqtSignal
-from PyQt6.QtGui import QDrag, QKeyEvent, QTextCursor, QTextCharFormat, QColor
+from PyQt6.QtGui import QDrag, QKeyEvent, QKeySequence, QShortcut, QTextCursor, QTextCharFormat, QColor
 from ui.segment_types import SegmentType
 from ui.windows.chapter.text_area_widgets.suggestions_text_edit import SuggestionsTextEdit
 from ui.windows.chapter.text_area_widgets.translation_text_edit import TranslationTextEdit
@@ -103,6 +103,13 @@ class SegmentBox(QWidget):
         self.suggestions.setMinimumHeight(5)
         self.suggestions.setVisible(False)  # Initially hidden
         self.suggestions.accepted.connect(self._accept_suggestion)
+
+        self.accept_suggestion_shortcut = QShortcut(QKeySequence("Ctrl+Tab"), self)
+        self.accept_suggestion_shortcut.setContext(
+            Qt.ShortcutContext.WidgetWithChildrenShortcut
+        )
+        self.accept_suggestion_shortcut.activated.connect(self.suggestions._on_accept)
+        self.accept_suggestion_shortcut.setEnabled(False)
         
         self.text_area = TranslationTextEdit(spell_checker=self.spell_checker)
         self.text_area.setPlainText(self.segment.translation)
@@ -282,6 +289,9 @@ class SegmentBox(QWidget):
         self.focused.emit(self.segment)
         if not self._is_sfx() and not self.segment.confirmed:          
             self.suggestions.show_suggestions(self.get_japanese_text(), self.label._term_matches)
+            self.accept_suggestion_shortcut.setEnabled(
+            self.suggestions.isVisible() and bool(self.suggestions.best_suggestion)
+            )
         QTextEdit.focusInEvent(self.text_area, event)
 
 
@@ -290,6 +300,7 @@ class SegmentBox(QWidget):
         
         QTextEdit.focusOutEvent(self.text_area, event)
         self.segment.set_translation(self.get_translation())
+        self.accept_suggestion_shortcut.setEnabled(False)
         self.suggestions.setVisible(False)
         print(f"Updated translation for segment {self.segment.nro}: {self.segment.translation}")
         self.check_spelling() 

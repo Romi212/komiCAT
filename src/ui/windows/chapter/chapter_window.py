@@ -32,18 +32,13 @@ class ChapterWindow(QMainWindow):
         #Create menu bar
         self.menu_bar = QMenuBar(self)
         file_menu = self.menu_bar.addMenu("File")
-        #Save project button
-        create_action = file_menu.addAction("New Project")
-        create_action.triggered.connect(self.create_new_project)
-
+        
         save_action = file_menu.addAction("Save Project")
         save_action.setShortcut(QKeySequence.StandardKey.Save)
         save_action.triggered.connect(self.save_project)
 
-        #Load project button
-        load_action = file_menu.addAction("Load Project")
-        load_action.triggered.connect(self.load_project)
-
+        close_action = file_menu.addAction("Close Project")
+        close_action.triggered.connect(self.project_manager.return_to_launcher)
         project_menu = self.menu_bar.addMenu("Project")
 
         export_menu = project_menu.addMenu("Export Translation")
@@ -88,6 +83,10 @@ class ChapterWindow(QMainWindow):
         prev_action.setShortcut(QKeySequence("Alt+Left"))
         prev_action.triggered.connect(self.image_viewer.load_previous_image)
         view_menu.addAction(prev_action)
+
+        settings = self.menu_bar.addMenu("Settings")
+        preferences_action = settings.addAction("Preferences")
+        preferences_action.triggered.connect(self.show_settings)
         
         # Add to splitter
         splitter.addWidget(self.text_viewer)
@@ -110,6 +109,8 @@ class ChapterWindow(QMainWindow):
         self.show()
        
 
+    def show_settings(self):
+        self.project_manager.show_prefs(self)
     def set_up_chapter(self, chapter):
         self.chapter = chapter
         self.termbase = self.chapter.get_termbase()
