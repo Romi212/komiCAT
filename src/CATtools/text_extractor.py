@@ -1,15 +1,14 @@
 import PIL.Image
 import os
-from dotenv import load_dotenv
+
 from pathlib import Path
 from manga_ocr import MangaOcr
-from matplotlib import text
 from data_structure.text_box import TextBox
 from transformers import AutoImageProcessor, AutoModelForObjectDetection, pipeline
 from huggingface_hub import login
 from ultralytics import YOLO
 from first_run import model_path
-load_dotenv()
+
 
 class TextExtractor:
 

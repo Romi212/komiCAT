@@ -1,13 +1,15 @@
 
 import os
 import json, re, shutil
+from PyQt6.QtCore import QStandardPaths
 from pathlib import Path
 import sys
 from PIL import Image
 
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif"}
 
-DATA_DIR = Path(os.environ["LOCALAPPDATA"]) / "KomiCAT"
+DATA_DIR = Path(QStandardPaths.writableLocation(
+    QStandardPaths.StandardLocation.AppDataLocation))
 IMAGES_DIR = "resources/images/"
 FONT_DIR = "resources/fonts/"
 DICT_DIR = "resources/dicts/"
