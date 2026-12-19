@@ -28,4 +28,7 @@ installer.iss
 installer.wxs
 KomiCAT.spec
 
+KomiCAT.AppDir/
+
+appimagetool-x86_64.AppImage
 
