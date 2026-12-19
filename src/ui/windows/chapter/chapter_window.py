@@ -280,6 +280,9 @@ class ChapterWindow(QMainWindow):
         else:
             event.ignore()
 
+    def get_image(self, chapter_nro, page_nro):
+        return self.project_manager.get_image(chapter_nro,page_nro)
+
     def detect_bubbles_from_pages(self, pages):
 
         if self._busy or not pages:
@@ -343,5 +346,7 @@ class ChapterWindow(QMainWindow):
                                             solution="Try again.") from err
 
         run_with_loading(self.loading, "Extracting text...", _extract_text, _update_views, failed)
+
+        
 
     

@@ -191,3 +191,6 @@ class ProjectManager():
         if parent == None:
              parent = self.project_window
         self.prefs.open(parent)
+
+    def get_image(self, chapter_nro, page_nro):
+        return self.storage.get_image(chapter_nro,page_nro)

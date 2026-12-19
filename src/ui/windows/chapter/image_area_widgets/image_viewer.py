@@ -179,7 +179,8 @@ class ImageViewer(QWidget):
         
         if self.current_page:
             try:
-                current_image = self.current_page.image
+                #current_image = self.current_page.image
+                current_image = self.controller.get_image(self.chapter, self.current_page.number)
                 pil_image = current_image.convert("RGB")
                 data = pil_image.tobytes("raw", "RGB")
                 bytes_per_line = 3 * pil_image.width
@@ -193,7 +194,7 @@ class ImageViewer(QWidget):
                 self.detect_page_bubbles_button.setDisabled(self.current_page.has_been_processed)
                 page_item = self.scene.addPixmap(current_pixmap)
                 page_item.setZValue(-10)
-                self.image_index_label.setText(self.current_page.page_name)
+                self.image_index_label.setText(f"Page {self.current_page.number}")
                 self.status_label.setText(f"Image loaded: {self.current_page.page_name}")
             except Exception as e:
                 self.status_label.setText(f"Error setting up image: {str(e)}")

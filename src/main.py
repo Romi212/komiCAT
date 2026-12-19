@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import ctypes
+import multiprocessing
 import sys
 import logging, threading
 from data_structure.app_config import AppConfig
@@ -104,19 +105,19 @@ def handle_exception(exc_type, exc_value, exc_tb):
         QMessageBox.critical(None, "KomiCAT", f"Unexpected error. See {LOG_FILE}")   # last resort
     finally:
         _handling = False
-sys.excepthook = handle_exception
-try:
-    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Romi.KomiCAT")
-except Exception:
-    pass
-app = QApplication(sys.argv)
-
-if not run_setup(app):
-    sys.exit(1)
 
 
 
 def main():
+    sys.excepthook = handle_exception
+    try:
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Romi.KomiCAT")
+    except Exception:
+        pass
+    app = QApplication(sys.argv)
+
+    if not run_setup(app):
+        sys.exit(1)
     first_run.load_config(app_config.config)
     storage = ProjectStorage()
     app.setWindowIcon(QIcon(str(get_image_path(IMG_ICON))))
@@ -130,5 +131,6 @@ def main():
     sys.exit(app.exec())
 
 if __name__ == "__main__":
+    multiprocessing.freeze_support()
     main()
     

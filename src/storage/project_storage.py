@@ -145,9 +145,15 @@ class ProjectStorage:
             pages.append({"file": rel, "original_name": Path(src).name})
         return pages
     
-    def get_image_path(self, chapter):
+    def get_image_path(self, chapter, page_name = "page_000"):
         images_dir = Path(self.CHAPTERS_DIR) / chapter.path / "images"
         
-        return self._find_image_path(images_dir, "page_000")
+        return self._find_image_path(images_dir, page_name)
+
+    def get_image(self, chapter, page_nro):
+        page_name = f"page_{page_nro:03d}"
+        path = self.get_image_path(chapter,page_name)
+        print(f"image path: {path}")
+        return Image.open(str(path))
 
     
